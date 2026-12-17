@@ -1,1 +1,166 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peta Administrasi Kota Palembang</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+        }
+
+        header {
+            background: #176B87;
+            color: white;
+            padding: 18px;
+            text-align: center;
+        }
+
+        header h2 {
+            margin: 0;
+        }
+
+        #map {
+            width: 100%;
+            height: 85vh;
+        }
+
+        footer {
+            padding: 10px;
+            text-align: center;
+            background: #176B87;
+            color: white;
+        }
+
+        .legend {
+            background: white;
+            padding: 10px;
+            line-height: 22px;
+            border-radius: 5px;
+        }
+
+        .legend i {
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            margin-right: 7px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>PETA ADMINISTRASI KOTA PALEMBANG</h2>
+    <p>Provinsi Sumatera Selatan</p>
+</header>
+
+<div id="map"></div>
+
+<footer>
+    Peta Administrasi Kota Palembang
+</footer>
+
+<!-- Leaflet JavaScript -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+// Membuat peta
+var map = L.map('map').setView([-2.9909, 104.7566], 11);
+
+// Peta dasar OpenStreetMap
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 19
+}).addTo(map);
+
+// Batas administrasi Kota Palembang
+// Data GeoJSON diambil dari OpenStreetMap melalui Overpass API
+fetch('https://nominatim.openstreetmap.org/search?city=Palembang&state=South%20Sumatra&country=Indonesia&polygon_geojson=1&format=jsonv2')
+.then(response => response.json())
+.then(data => {
+
+    if (data.length > 0 && data[0].geojson) {
+
+        var batas = L.geoJSON(data[0].geojson, {
+            style: {
+                color: '#e63946',
+                weight: 3,
+                fillColor: '#f1c40f',
+                fillOpacity: 0.15
+            }
+        }).addTo(map);
+
+        map.fitBounds(batas.getBounds());
+    }
+
+})
+.catch(error => console.log(error));
+
+// Daftar kecamatan Kota Palembang
+var kecamatan = [
+    ["Ilir Barat I", -2.984, 104.727],
+    ["Ilir Barat II", -2.993, 104.745],
+    ["Ilir Timur I", -2.976, 104.765],
+    ["Ilir Timur II", -2.965, 104.795],
+    ["Ilir Timur III", -2.952, 104.810],
+    ["Seberang Ulu I", -3.003, 104.790],
+    ["Seberang Ulu II", -3.030, 104.800],
+    ["Seberang Ulu III", -3.020, 104.820],
+    ["Sukarami", -2.920, 104.730],
+    ["Alang-Alang Lebar", -2.910, 104.700],
+    ["Kemuning", -2.950, 104.745],
+    ["Kalidoni", -2.955, 104.815],
+    ["Sako", -2.935, 104.825],
+    ["Sematang Borang", -2.925, 104.860],
+    ["Plaju", -3.035, 104.830],
+    ["Kertapati", -3.015, 104.700],
+    ["Bukit Kecil", -2.990, 104.740],
+    ["Gandus", -3.000, 104.650]
+];
+
+// Menampilkan marker kecamatan
+kecamatan.forEach(function(item) {
+
+    L.marker([item[1], item[2]])
+    .addTo(map)
+    .bindPopup(
+        "<b>Kecamatan " + item[0] + "</b><br>" +
+        "Kota Palembang, Sumatera Selatan"
+    );
+
+});
+
+// Legenda
+var legend = L.control({position: 'bottomright'});
+
+legend.onAdd = function(map) {
+
+    var div = L.DomUtil.create('div', 'legend');
+
+    div.innerHTML =
+        '<b>Legenda</b><br>' +
+        '<i style="background:#f1c40f;border:2px solid #e63946"></i>' +
+        'Batas Kota Palembang<br>' +
+        '<i style="background:#3388ff;border-radius:50%"></i>' +
+        'Lokasi Kecamatan';
+
+    return div;
+};
+
+legend.addTo(map);
+
+</script>
+
+</body>
+</html>
