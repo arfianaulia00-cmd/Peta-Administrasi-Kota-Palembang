@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peta Administrasi Kota Palembang</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+        }
+
+        header {
+            background: #14532d;
+            color: white;
+            padding: 18px;
+            text-align: center;
+        }
+
+        header h2 {
+            margin: 0;
+        }
+
+        header p {
+            margin-bottom: 0;
+        }
+
+        #map {
+            height: 85vh;
+            width: 100%;
+        }
+
+        .legend {
+            background: white;
+            padding: 12px;
+            line-height: 24px;
+            border-radius: 6px;
+            box-shadow: 0 0 8px #999;
+        }
+
+        .legend i {
+            width: 16px;
+            height: 16px;
+            float: left;
+            margin-right: 8px;
+            margin-top: 4px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px;
+            background: #14532d;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>PETA ADMINISTRASI KOTA PALEMBANG</h2>
+    <p>Provinsi Sumatera Selatan</p>
+</header>
+
+<div id="map"></div>
+
+<footer>
+    Sistem Informasi Geografis Kota Palembang
+</footer>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+// Membuat peta
+var map = L.map('map').setView([-2.9909, 104.7567], 11);
+
+// Basemap OpenStreetMap
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+// Warna wilayah
+function getColor() {
+    var colors = [
+        '#e74c3c',
+        '#3498db',
+        '#2ecc71',
+        '#f1c40f',
+        '#9b59b6',
+        '#1abc9c'
+    ];
+
+    return colors[Math.floor(Math.random() * colors.length)];
+}
+
+// Style batas wilayah
+function style(feature) {
+    return {
+        fillColor: getColor(),
+        weight: 2,
+        opacity: 1,
+        color: '#ffffff',
+        fillOpacity: 0.6
+    };
+}
+
+// Menampilkan informasi kecamatan
+function onEachFeature(feature, layer) {
+
+    var nama =
+        feature.properties.NAME_3 ||
+        feature.properties.name ||
+        feature.properties.NAMOBJ ||
+        'Nama kecamatan tidak tersedia';
+
+    layer.bindPopup(
+        '<b>Kecamatan:</b> ' + nama +
+        '<br><b>Kota:</b> Palembang' +
+        '<br><b>Provinsi:</b> Sumatera Selatan'
+    );
+
+    layer.bindTooltip(nama);
+}
+
+// Memuat data GeoJSON
+fetch('data/kecamatan_palembang.geojson')
+.then(response => {
+    if (!response.ok) {
+        throw new Error('File GeoJSON tidak ditemukan');
+    }
+    return response.json();
+})
+.then(data => {
+
+    var wilayah = L.geoJSON(data, {
+        style: style,
+        onEachFeature: onEachFeature
+    }).addTo(map);
+
+    map.fitBounds(wilayah.getBounds());
+
+})
+.catch(error => {
+    console.error(error);
+    alert('Data batas kecamatan belum tersedia. Silakan periksa file GeoJSON.');
+});
+
+// Legenda
+var legend = L.control({position: 'bottomright'});
+
+legend.onAdd = function() {
+
+    var div = L.DomUtil.create('div', 'legend');
+
+    div.innerHTML = `
+        <b>Keterangan</b><br>
+        <i style="background:#e74c3c"></i> Wilayah Kecamatan<br>
+        <i style="background:#3498db"></i> Batas Administrasi<br>
+    `;
+
+    return div;
+};
+
+legend.addTo(map);
+
+</script>
+
+</body>
+</html>
